@@ -25,7 +25,7 @@ export function ComprobanteForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!allowed) return
+    if (!allowed || saving) return
     setSaving(true)
     setError('')
     try {

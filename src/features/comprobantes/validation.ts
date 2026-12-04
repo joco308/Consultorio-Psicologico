@@ -13,7 +13,8 @@ export async function validarArchivoComprobante(file: File): Promise<{ mime_type
   if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
     throw new Error('El comprobante debe pesar más de 0 y como máximo 5 MiB.')
   }
-  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const dot = file.name.lastIndexOf('.')
+  const extension = dot >= 0 ? file.name.slice(dot + 1).toLowerCase() : ''
   const expectedMime = mimeByExtension[extension]
   if (!expectedMime || file.type !== expectedMime) {
     throw new Error('El comprobante debe ser JPG, PNG o PDF con extensión y tipo MIME coincidentes.')

@@ -197,10 +197,12 @@ function QrUploadForm({ onComplete }: { onComplete: () => void }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (saving) return
     setSaving(true)
     setError('')
     try {
       let path = pendingPath
+      if (!nombre.trim() || nombre.trim().length > 100) throw new Error('Indica un nombre para el QR de hasta 100 caracteres.')
       if (!path) {
         if (!file) throw new Error('Selecciona una imagen JPG o PNG.')
         path = await subirQrAStorage(file)
@@ -223,32 +225,30 @@ function QrUploadForm({ onComplete }: { onComplete: () => void }) {
     <form className="profile-card qr-upload" onSubmit={submit}>
       <h2>Subir nuevo QR</h2>
       {!pendingPath && (
-        <>
-          <div className="field">
-            <label htmlFor="qr-file">Imagen JPG o PNG</label>
-            <input
-              id="qr-file"
-              type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-              onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="qr-name">Nombre</label>
-            <input id="qr-name" value={nombre} onChange={(event) => setNombre(event.target.value)} required />
-          </div>
-          <div className="field">
-            <label htmlFor="qr-description">Descripción (opcional)</label>
-            <textarea
-              id="qr-description"
-              rows={3}
-              value={descripcion}
-              onChange={(event) => setDescripcion(event.target.value)}
-            />
-          </div>
-        </>
+        <div className="field">
+          <label htmlFor="qr-file">Imagen JPG o PNG</label>
+          <input
+            id="qr-file"
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            required
+          />
+        </div>
       )}
+      <div className="field">
+        <label htmlFor="qr-name">Nombre</label>
+        <input id="qr-name" value={nombre} onChange={(event) => setNombre(event.target.value)} maxLength={100} required />
+      </div>
+      <div className="field">
+        <label htmlFor="qr-description">Descripción (opcional)</label>
+        <textarea
+          id="qr-description"
+          rows={3}
+          value={descripcion}
+          onChange={(event) => setDescripcion(event.target.value)}
+        />
+      </div>
       {pendingPath && (
         <p role="status">
           La imagen se subió. Si no se pudo registrar, reintenta la vinculación sin volver a subirla.
