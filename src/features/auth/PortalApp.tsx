@@ -26,6 +26,13 @@ const roleLabels: Record<Role, string> = {
   paciente: 'Paciente',
 }
 
+const invitePath = '/invitacion'
+
+function isInviteRedirect(): boolean {
+  return typeof window !== 'undefined'
+    && window.location.pathname.replace(/\/+$/, '') === invitePath
+}
+
 export function PortalApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [context, setContext] = useState<UserContext | null>(null)
@@ -33,6 +40,7 @@ export function PortalApp() {
   const [mode, setMode] = useState<AuthMode>('login')
   const [notice, setNotice] = useState<{ text: string; success?: boolean } | null>(null)
   const [recovering, setRecovering] = useState(false)
+  const [settingInvitePassword, setSettingInvitePassword] = useState(isInviteRedirect)
 
   async function loadContext() {
     if (!supabase) return
@@ -119,9 +127,20 @@ export function PortalApp() {
     }
   }
 
+  function handlePasswordSet() {
+    if (settingInvitePassword) {
+      setSettingInvitePassword(false)
+      window.history.replaceState(window.history.state, '', '/')
+    }
+    setRecovering(false)
+    void loadContext()
+  }
+
   if (!supabaseConfigured) return <ConfigurationScreen />
   if (checking) return <LoadingScreen />
-  if (recovering) return <PasswordResetForm onComplete={() => { setRecovering(false); void loadContext() }} />
+  if (recovering || (settingInvitePassword && session)) {
+    return <PasswordResetForm onComplete={handlePasswordSet} />
+  }
   if (session && context?.rol) {
     return <RoleLayout role={context.rol} email={session.user.email ?? ''} onSignOut={handleSignOut} />
   }

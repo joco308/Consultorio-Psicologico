@@ -28,6 +28,7 @@ export async function registerPatient(input: PatientRegistration): Promise<Sessi
     email: input.email,
     password: input.password,
     options: {
+      emailRedirectTo: new URL('/', window.location.origin).toString(),
       data: {
         nombres: input.nombres,
         apellidos: input.apellidos,
