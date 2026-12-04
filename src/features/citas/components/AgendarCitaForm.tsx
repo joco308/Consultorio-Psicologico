@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../../../components/ui/Button'
-import { addDateDays, formatLaPazDateTime, laPazToday } from '../../../lib/utils/time-la-paz'
+import { CalendarioHorarios } from '../../../components/ui/CalendarioHorarios'
+import { addDateDays, laPazToday } from '../../../lib/utils/time-la-paz'
 import { getAdminPacienteOptions } from '../../pacientes/queries'
 import type { PacienteOption } from '../../pacientes/types'
 import { getDirectorioPsicologos } from '../../psicologos/queries'
@@ -132,7 +133,7 @@ export function AgendarCitaForm({
         )}
         <div className="field">
           <label htmlFor="booking-psychologist">Psicólogo</label>
-          <select id="booking-psychologist" value={psychologistId} onChange={(event) => { setPsychologistId(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required>
+          <select id="booking-psychologist" value={psychologistId} disabled={searching} onChange={(event) => { setPsychologistId(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required>
             <option value="">Selecciona un psicólogo</option>
             {psychologists.map((psychologist) => (
               <option key={psychologist.id} value={psychologist.id}>
@@ -144,29 +145,18 @@ export function AgendarCitaForm({
         <div className="form-grid">
           <div className="field">
             <label htmlFor="booking-from">Desde</label>
-            <input id="booking-from" type="date" value={from} onChange={(event) => { setFrom(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required />
+            <input id="booking-from" type="date" value={from} disabled={searching} onChange={(event) => { setFrom(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required />
           </div>
           <div className="field">
             <label htmlFor="booking-to">Hasta</label>
-            <input id="booking-to" type="date" value={to} onChange={(event) => { setTo(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required />
+            <input id="booking-to" type="date" value={to} disabled={searching} onChange={(event) => { setTo(event.target.value); setSlots([]); setSelectedSlot(''); setSearched(false) }} required />
           </div>
         </div>
         <p className="helper-text">Consulta por ventanas de hasta 90 días. La nueva cita debe tener al menos 24 horas de anticipación.</p>
         <Button variant="quiet" type="button" onClick={searchSlots} disabled={searching || !psychologistId}>
           {searching ? 'Buscando…' : 'Consultar horarios libres'}
         </Button>
-        {slots.length > 0 && (
-          <div className="field">
-            <label htmlFor="booking-slot">Horario disponible</label>
-            <select id="booking-slot" value={selectedSlot} onChange={(event) => setSelectedSlot(event.target.value)} required>
-              <option value="">Selecciona un horario</option>
-              {slots.map((slot) => {
-                const value = `${slot.disponibilidad_id}|${slot.inicio}`
-                return <option key={value} value={value}>{formatLaPazDateTime(slot.inicio)}</option>
-              })}
-            </select>
-          </div>
-        )}
+        {searched && <CalendarioHorarios key={`${from}-${to}-${psychologistId}`} desde={from} hasta={to} horarios={slots} seleccionado={selectedSlot} onHorario={setSelectedSlot} />}
         {slots.length === 0 && !searching && !error && (
           <p className="empty-inline" role="status">{searched ? 'No hay horarios disponibles en este periodo. Prueba con otras fechas.' : 'Consulta los horarios para elegir una hora libre.'}</p>
         )}

@@ -621,3 +621,47 @@ select:focus-visible, textarea:focus-visible {
   .qr-image { max-width: 160px; }
   .payment-details { grid-template-columns: minmax(0, 1fr); }
 }
+
+.schedule-calendar { min-width: 0; max-width: 560px; margin: 16px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.calendar-heading strong { text-transform: capitalize; text-align: center; }
+.calendar-heading .button { min-width: 44px; padding: 0 12px; font-size: 22px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekday { padding: 6px 0; color: var(--muted); text-align: center; font-size: 12px; font-weight: 700; }
+.calendar-day { min-width: 0; min-height: 44px; border: 1px solid transparent; border-radius: 8px; color: var(--ink); background: transparent; cursor: pointer; font: inherit; }
+.calendar-day:hover:not(:disabled) { background: var(--mint); }
+.calendar-day-empty { color: #53615f; background: #eef1f0; }
+.calendar-day-selected, .calendar-day-selected:hover:not(:disabled) { border-color: var(--green); color: #fff; background: var(--green); font-weight: 700; }
+.calendar-day:disabled { color: #65716e; background: #f3f5f4; cursor: not-allowed; opacity: .6; }
+.calendar-slots { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.calendar-slots > strong { display: block; margin-bottom: 6px; }
+.calendar-slots .helper-text { margin-bottom: 10px; }
+.calendar-slot-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.calendar-slot { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #9fc9be; border-radius: 9px; color: var(--green-dark); background: #f2faf7; font: inherit; font-weight: 700; }
+button.calendar-slot { cursor: pointer; }
+button.calendar-slot:hover { background: var(--mint); }
+.calendar-slot span { font-size: 12px; font-weight: 600; }
+button.calendar-slot-selected, button.calendar-slot-selected:hover { border-color: var(--green-dark); color: #fff; background: var(--green-dark); }
+@media (max-width: 380px) {
+  .schedule-calendar { padding: 10px; }
+  .calendar-grid { gap: 2px; }
+}
+
+/* El QR vigente del paciente se presenta a tamaño legible para escanearlo. */
+.feature-page:has(> .qr-payment-amounts) > .qr-card {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+}
+.feature-page:has(> .qr-payment-amounts) > .qr-card .qr-image {
+  width: 100%;
+  max-width: 340px;
+  padding: 12px;
+}
+@media (max-width: 650px) {
+  .feature-page:has(> .qr-payment-amounts) > .qr-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feature-page:has(> .qr-payment-amounts) > .qr-card .qr-image {
+    justify-self: center;
+    max-width: min(100%, 340px);
+  }
+}

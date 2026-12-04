@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../../../components/ui/Button'
+import { CalendarioHorarios } from '../../../components/ui/CalendarioHorarios'
 import type { Role } from '../../../lib/supabase/database'
 import {
   addDateDays,
@@ -179,17 +180,20 @@ function ReprogramarCita({
   const [slots, setSlots] = useState<HorarioDisponible[]>([])
   const [selected, setSelected] = useState('')
   const [searching, setSearching] = useState(false)
+  const [searched, setSearched] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   async function findSlots() {
     setSearching(true)
+    setSearched(false)
     setError('')
     setSelected('')
     try {
       const { psicologo_id } = appointment
       if (!psicologo_id) throw new Error('No se encontró el profesional de la cita.')
       setSlots(await getHorariosDisponibles(psicologo_id, { desde: from, hasta: to }))
+      setSearched(true)
     } catch (cause) {
       setSlots([])
       setError(cause instanceof Error ? cause.message : 'No se pudieron consultar horarios.')
@@ -223,33 +227,17 @@ function ReprogramarCita({
       <div className="form-grid">
         <div className="field">
           <label htmlFor={`reschedule-from-${appointment.id}`}>Desde</label>
-          <input id={`reschedule-from-${appointment.id}`} type="date" value={from} onChange={(event) => setFrom(event.target.value)} required />
+          <input id={`reschedule-from-${appointment.id}`} type="date" value={from} disabled={searching} onChange={(event) => { setFrom(event.target.value); setSlots([]); setSelected(''); setSearched(false) }} required />
         </div>
         <div className="field">
           <label htmlFor={`reschedule-to-${appointment.id}`}>Hasta</label>
-          <input id={`reschedule-to-${appointment.id}`} type="date" value={to} onChange={(event) => setTo(event.target.value)} required />
+          <input id={`reschedule-to-${appointment.id}`} type="date" value={to} disabled={searching} onChange={(event) => { setTo(event.target.value); setSlots([]); setSelected(''); setSearched(false) }} required />
         </div>
       </div>
       <Button variant="quiet" type="button" onClick={findSlots} disabled={searching}>
         {searching ? 'Buscando…' : 'Consultar horarios'}
       </Button>
-      {slots.length > 0 && (
-        <div className="field">
-          <label htmlFor={`reschedule-slot-${appointment.id}`}>Nuevo horario</label>
-          <select
-            id={`reschedule-slot-${appointment.id}`}
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-            required
-          >
-            <option value="">Selecciona un horario</option>
-            {slots.map((slot) => {
-              const value = `${slot.disponibilidad_id}|${slot.inicio}`
-              return <option key={value} value={value}>{formatLaPazDateTime(slot.inicio)}</option>
-            })}
-          </select>
-        </div>
-      )}
+      {searched && <CalendarioHorarios key={`${from}-${to}`} desde={from} hasta={to} horarios={slots} seleccionado={selected} onHorario={setSelected} />}
       {error && <div className="alert" role="alert">{error}</div>}
       <p className="helper-text">La cita debe seguir pendiente, respetar los plazos y conservará su pago y monto originales.</p>
       <div className="form-actions">
