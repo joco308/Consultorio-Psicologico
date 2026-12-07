@@ -17,7 +17,6 @@
 </p>
 
 <p>
-  <img alt="Estado" src="https://img.shields.io/badge/Estado-en%20desarrollo-D97706?style=flat-square" />
   <img alt="Privacidad" src="https://img.shields.io/badge/Privacidad%20cl%C3%ADnica-primero-116B61?style=flat-square" />
   <img alt="Zona horaria" src="https://img.shields.io/badge/Zona%20horaria-America%2FLa__Paz-168276?style=flat-square" />
 </p>
